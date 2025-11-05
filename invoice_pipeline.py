@@ -5,7 +5,7 @@ import sqlite3
 import re
 from typing import List, Dict, Any, Optional
 
-# --- Configuration ---
+#  Configuration 
 API_BASE_URL = "https://demandlane-analytics-engineer.recursive-tech.site"
 AUTH_ENDPOINT = f"{API_BASE_URL}/auth/token"
 INVOICE_ENDPOINT = f"{API_BASE_URL}/invoices/stored"
@@ -15,7 +15,7 @@ DB_NAME = "invoices.db"
 CSV_OUTPUT = "invoices.csv"
 SQL_OUTPUT = "sql_import.sql"
 
-# --- Data Structures ---
+#  Data Structures 
 # Define the target schema for clean data
 TARGET_SCHEMA = {
     "invoice_id": str,
@@ -32,10 +32,10 @@ TARGET_SCHEMA = {
     "received_at": str,
 }
 
-# --- Utility Functions ---
+#  Utility Functions 
 
 def get_access_token() -> Optional[str]:
-    """Fetches the JWT access token from the API."""
+    # Fetches the JWT access token from the API
     print("Attempting to fetch access token...")
     try:
         response = requests.post(
@@ -52,7 +52,7 @@ def get_access_token() -> Optional[str]:
         return None
 
 def fetch_all_invoices(access_token: str) -> List[Dict[str, Any]]:
-    """Fetches all invoice records from the paginated API endpoint."""
+    # Fetches all invoice records from the paginated API endpoint.
     print("Starting to fetch all invoices...")
     headers = {"Authorization": f"Bearer {access_token}"}
     all_invoices = []
@@ -87,7 +87,7 @@ def fetch_all_invoices(access_token: str) -> List[Dict[str, Any]]:
     return all_invoices
 
 def clean_amount(value: Any) -> Optional[float]:
-    """Cleans and converts a value to a float amount."""
+    # Cleans and converts a value to a float amount.
     if value is None:
         return None
     
@@ -107,10 +107,9 @@ def clean_amount(value: Any) -> Optional[float]:
     return None
 
 def process_record(raw_record: Dict[str, Any]) -> Dict[str, Any]:
-    """
-    Processes a single raw record, handling inconsistencies and applying a target schema.
-    Returns a dictionary with cleaned data.
-    """
+    # Processes a single raw record, handling inconsistencies and applying a target schema.
+    # Returns a dictionary with cleaned data.
+    
     cleaned_record = {}
     invoice_data = raw_record.get("invoice_data", {})
     
@@ -148,7 +147,7 @@ def process_record(raw_record: Dict[str, Any]) -> Dict[str, Any]:
     return cleaned_record
 
 def validate_record(record: Dict[str, Any]) -> bool:
-    """Defines what constitutes a 'valid' record."""
+    # Defines what constitutes a 'valid' record.
     # Critical fields must be present and valid
     if not record.get("invoice_id"):
         return False
@@ -160,7 +159,7 @@ def validate_record(record: Dict[str, Any]) -> bool:
     return True
 
 def deduplicate_and_process(raw_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Processes, cleans, and deduplicates the raw data."""
+    # Processes, cleans, and deduplicates the raw data.
     print("Starting data processing and deduplication...")
     processed_data = []
     valid_invoice_ids = set()
@@ -187,10 +186,10 @@ def deduplicate_and_process(raw_data: List[Dict[str, Any]]) -> List[Dict[str, An
     print(f"Processing complete. Total valid, unique invoices: {len(processed_data)}")
     return processed_data
 
-# --- Output Functions ---
+#  Output Functions 
 
 def write_to_csv(data: List[Dict[str, Any]], filename: str):
-    """Writes the processed data to a CSV file."""
+    # Writes the processed data to a CSV file.
     print(f"Writing data to {filename}...")
     if not data:
         print("No data to write to CSV.")
@@ -209,7 +208,7 @@ def write_to_csv(data: List[Dict[str, Any]], filename: str):
         print(f"Error writing to CSV file: {e}")
 
 def generate_sql_inserts(data: List[Dict[str, Any]], filename: str, table_name: str = "invoices"):
-    """Generates SQL INSERT statements and writes them to a file."""
+    # Generates SQL INSERT statements and writes them to a file.
     print(f"Generating SQL INSERT statements to {filename}...")
     if not data:
         print("No data to generate SQL for.")
@@ -240,7 +239,7 @@ def generate_sql_inserts(data: List[Dict[str, Any]], filename: str, table_name: 
         print(f"Error writing to SQL file: {e}")
 
 def store_in_sqlite(data: List[Dict[str, Any]], db_name: str, table_name: str = "invoices"):
-    """Stores the processed data in a local SQLite database."""
+    # Stores the processed data in a local SQLite database.
     print(f"Storing data in SQLite database: {db_name}...")
     if not data:
         print("No data to store in SQLite.")
@@ -296,11 +295,11 @@ def store_in_sqlite(data: List[Dict[str, Any]], db_name: str, table_name: str = 
         if conn:
             conn.close()
 
-# --- Main Execution ---
+#  Main Execution 
 
 def main():
-    """Main function to run the invoice data pipeline."""
-    print("--- Starting Analytics Engineer Invoice Pipeline ---")
+    # Main function to run the invoice data pipeline.
+    print(" Starting Analytics Engineer Invoice Pipeline ")
     
     # Step 1: Data Fetching
     token = get_access_token()
@@ -325,7 +324,7 @@ def main():
     generate_sql_inserts(processed_data, SQL_OUTPUT)
     store_in_sqlite(processed_data, DB_NAME)
     
-    print("--- Pipeline Execution Complete ---")
+    print(" Pipeline Execution Complete ")
 
 if __name__ == "__main__":
     main()
